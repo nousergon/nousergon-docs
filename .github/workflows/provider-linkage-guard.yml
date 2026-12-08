@@ -24,4 +24,4 @@ concurrency:
 
 jobs:
   guard:
-    uses: nousergon/nousergon-lib/.github/workflows/provider-linkage-guard.yml@b56ff8768f25c21ee1c357e0eac0c53de3d1c191  # nousergon-lib PR371, merged 2026-08-29
+    uses: nousergon/nousergon-lib/.github/workflows/provider-linkage-guard.yml@242fc621cb28b1f310ea67ae8c3db78f1b6479a8  # nousergon-lib PR371, merged 2026-08-29
