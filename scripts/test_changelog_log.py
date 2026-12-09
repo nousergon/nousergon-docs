@@ -203,13 +203,13 @@ def test_s3_keys_change_maps_to_legacy_manual() -> None:
 def test_event_id_deterministic() -> None:
     e1 = _base_entry(summary="same")
     e2 = _base_entry(summary="same")
-    assert e1._event_id() == e2._event_id()
+    assert e1.event_id() == e2.event_id()
 
 
 def test_event_id_changes_on_summary_diff() -> None:
     e1 = _base_entry(summary="one")
     e2 = _base_entry(summary="two")
-    assert e1._event_id() != e2._event_id()
+    assert e1.event_id() != e2.event_id()
 
 
 def test_parse_git_refs_sha() -> None:
