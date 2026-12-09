@@ -99,6 +99,17 @@ def test_group_takes_worst_severity_and_writeup_flag():
     assert groups[0]["has_writeup"] is True
 
 
+def test_group_handles_missing_event_id_and_empty_subsystem():
+    e1 = _entry(subsystem="", summary="no id or subsystem")
+    del e1["event_id"]
+    e2 = _entry(subsystem=None, summary="none subsystem", event_id=None)
+    groups = erc.group_incidents([e1, e2])
+    assert len(groups) == 2
+    for g in groups:
+        assert g["subsystem"] == "—"
+        assert g["latest_event_id"] == ""
+
+
 # ---- payload ---------------------------------------------------------------
 
 def test_build_payload_shape():
