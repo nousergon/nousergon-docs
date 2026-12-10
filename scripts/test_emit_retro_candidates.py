@@ -128,6 +128,20 @@ def test_ready_for_retro_requires_resolution_notes():
     assert p["ready_for_retro_count"] == 1
 
 
+def test_group_handles_missing_event_id_and_empty_subsystem():
+    e1 = _entry(summary="no event id", subsystem="")
+    del e1["event_id"]
+    e2 = _entry(summary="empty subsystem", subsystem=None)
+
+    groups = erc.group_incidents([e1, e2])
+    assert len(groups) == 2
+    for g in groups:
+        assert g["subsystem"] == "—"
+        assert isinstance(g["latest_event_id"], str)
+    group_map = {g["summary"]: g for g in groups}
+    assert group_map["no event id"]["latest_event_id"] == ""
+
+
 def test_main_write_path_does_not_crash(tmp_path, monkeypatch):
     """Exercises the real (non-dry-run) S3 write + success-print path — the
     dry-run tests skip it, which is how a stale payload key reached prod."""
@@ -136,7 +150,7 @@ def test_main_write_path_does_not_crash(tmp_path, monkeypatch):
     day.mkdir()
     (day / "x.json").write_text(_json.dumps(_entry(ts_utc="2026-06-01T00:00:00Z")))
     written = {}
-    monkeypatch.setattr(erc, "_aws_s3_put",
+    monkeypatch.setattr(erc, "aws_s3_put",
                         lambda bucket, key, body, ct: written.update(key=key, body=body))
     rc = erc.main(["--corpus-dir", str(tmp_path), "--window-days", "3650"])
     assert rc == 0
