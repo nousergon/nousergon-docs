@@ -44,7 +44,26 @@ def test_crucible_wordmark_retained():
     assert "Part_of-Crucible" in README
 
 
+# A shields.io static badge path is label-message-color. A trailing six-digit
+# hex color that mixes letters and digits (the Crucible badge's 1a73e8) is
+# styling. Digits in the label or message, and any "phase" text, stay failures.
+_TRAILING_HEX_COLOR = re.compile(
+    r"-(?=[0-9A-Fa-f]*[A-Fa-f])(?=[0-9A-Fa-f]*\d)[0-9A-Fa-f]{6}$"
+)
+
+
+def _badge_text(path: str) -> str:
+    return _TRAILING_HEX_COLOR.sub("", path)
+
+
 def test_static_badges_carry_no_metrics():
     for url in re.findall(r"https://img\.shields\.io/badge/([^)\s?]+)", README):
-        assert not re.search(r"\d", url), url
+        assert not re.search(r"\d", _badge_text(url)), url
         assert not re.search(r"phase", url, re.I), url
+
+
+def test_badge_metric_check_ignores_only_hex_color():
+    assert _badge_text("Part_of-Crucible-1a73e8") == "Part_of-Crucible"
+    assert re.search(r"\d", _badge_text("Phase_2-Reliability-e9c46a"))
+    assert re.search(r"phase", "Phase_2-Reliability-e9c46a", re.I)
+    assert re.search(r"\d", _badge_text("License-AGPL--3.0--only-yellow"))
