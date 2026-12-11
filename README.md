@@ -4,8 +4,7 @@
 
 [![Part of Crucible](https://img.shields.io/badge/Part_of-Crucible-1a73e8?style=flat-square)](https://nousergon.ai)
 [![Changelog](https://img.shields.io/github/actions/workflow/status/nousergon/nousergon-docs/aggregate-changelog-weekly.yml?branch=main&style=flat-square&label=changelog)](https://github.com/nousergon/nousergon-docs/actions)
-[![License: AGPL-3.0-only](https://img.shields.io/badge/License-AGPL--3.0--only-yellow?style=flat-square)](LICENSE)
-[![Phase 2 · Reliability](https://img.shields.io/badge/Phase_2-Reliability-e9c46a?style=flat-square)](#phase-trajectory)
+[![License](https://img.shields.io/github/license/nousergon/nousergon-docs?style=flat-square)](LICENSE)
 
 System-overview entry point. Detailed module documentation, blog posts, the live dashboard, and metrics validation live on the public site.
 
@@ -121,6 +120,36 @@ flowchart LR
     Post[PostMarketData<br/>SSM on ae-trading<br/><i>EOD OHLCV → ArcticDB</i>] --> EOD
     EOD[EODReconcile<br/>NAV · α · positions<br/>trades.db + EOD email] --> Stop((StopTradingInstance))
 ```
+
+## Development and testing
+
+### What this repository is
+
+`nousergon-docs` is the system-overview documentation repository for Crucible: this README, the published docs under `docs/`, and the changelog tooling under `scripts/`.
+
+### Why it exists
+
+It gives one public entry point to the architecture and module map, and it keeps the changelog aggregation and API-coverage checks next to the docs they support.
+
+### How to run it
+
+The tooling is plain Python scripts. Run them from the repository root, for example `python scripts/aggregate_periodic.py --help`. Each script's usage is described in [scripts/README.md](scripts/README.md).
+
+### How to test it
+
+Run the full suite from the repository root:
+
+```bash
+python -m pytest scripts/ -q
+```
+
+The README itself is checked by `python -m pytest scripts/test_readme_baseline.py -q`.
+
+### Where to find deeper documentation
+
+- [scripts/README.md](scripts/README.md) — script usage
+- [docs/index.md](docs/index.md) — published docs
+- [nousergon.ai](https://nousergon.ai) — module documentation and blog
 
 ## License
 
