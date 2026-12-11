@@ -4,8 +4,7 @@
 
 [![Part of Crucible](https://img.shields.io/badge/Part_of-Crucible-1a73e8?style=flat-square)](https://nousergon.ai)
 [![Changelog](https://img.shields.io/github/actions/workflow/status/nousergon/nousergon-docs/aggregate-changelog-weekly.yml?branch=main&style=flat-square&label=changelog)](https://github.com/nousergon/nousergon-docs/actions)
-[![License: AGPL-3.0-only](https://img.shields.io/badge/License-AGPL--3.0--only-yellow?style=flat-square)](LICENSE)
-[![Phase 2 · Reliability](https://img.shields.io/badge/Phase_2-Reliability-e9c46a?style=flat-square)](#phase-trajectory)
+[![License: AGPL-3.0-only](https://img.shields.io/github/license/nousergon/nousergon-docs?style=flat-square)](LICENSE)
 
 System-overview entry point. Detailed module documentation, blog posts, the live dashboard, and metrics validation live on the public site.
 
@@ -121,6 +120,52 @@ flowchart LR
     Post[PostMarketData<br/>SSM on ae-trading<br/><i>EOD OHLCV → ArcticDB</i>] --> EOD
     EOD[EODReconcile<br/>NAV · α · positions<br/>trades.db + EOD email] --> Stop((StopTradingInstance))
 ```
+
+## Development
+
+### What this is
+
+The documentation and orientation repo for Crucible: the system-overview README,
+the architecture walkthroughs, and the small set of scripts and tests that keep
+the written baseline honest.
+
+### Why it exists
+
+Every other Crucible repo assumes a reader who already knows what the system is,
+why the phases are ordered the way they are, and which module owns which number.
+
+### How to run it
+
+This repo is Markdown plus maintenance scripts and the tests that guard them.
+Working on it means editing a file, then running the suite.
+
+### How to test it
+
+Everything under `scripts/` runs as one suite. From the repo root:
+
+```bash
+python -m pytest scripts/ -q
+```
+
+That is the canonical suite command. To iterate on one guard, pass its file
+explicitly:
+
+```bash
+python -m pytest scripts/test_readme_baseline.py -q
+```
+
+The suite needs no network access, no cloud credentials, and no `.env` file.
+
+### Deeper documentation
+
+- [`nousergon.ai`](https://nousergon.ai) — canonical home for per-phase
+  objectives, the transparency-inventory gate, and live metrics.
+- [`ROADMAP.md`](ROADMAP.md) — forward-looking work tracking and phase gating.
+- [Blog](https://nousergon.ai/blog) — design notes and post-mortems per module.
+- Per-module detail (`data`, `research`, `predictor`, `executor`, `backtester`,
+  `dashboard`) lives in each module's own repository README.
+- The governance repo in the wider fleet for the controlled vocabulary of GitHub
+  repository topics assigned to each repo.
 
 ## License
 
