@@ -101,7 +101,7 @@ class Vocab:
     version: str = "0.0.0"
 
     @classmethod
-    def load(cls, path: Path) -> "Vocab":
+    def load(cls, path: Path) -> Vocab:
         if not path.exists():
             raise SystemExit(
                 f"ERROR: vocab file not found: {path}\n"
@@ -110,17 +110,27 @@ class Vocab:
             )
         text = path.read_text()
         try:
-            import yaml  # PyYAML — preferred when available
-            data = yaml.safe_load(text)
+            import yaml  # pyright: ignore[reportMissingImports,reportMissingModuleSource] — optional third-party library
+            raw_data = yaml.safe_load(text)
         except ImportError:
-            data = _parse_vocab_yaml_subset(text)
+            raw_data = _parse_vocab_yaml_subset(text)
+        if not isinstance(raw_data, dict):
+            raise ValueError(f"Invalid vocab file structure at {path}")
+        data: dict[str, object] = {str(k): v for k, v in raw_data.items()}
+
+        def _get_list(key: str) -> list[str]:
+            val = data.get(key)
+            if not isinstance(val, list):
+                return []
+            return [str(x) for x in val]
+
         return cls(
             version=str(data.get("version", "0.0.0")),
-            event_type=list(data["event_type"]),
-            severity=list(data["severity"]),
-            subsystem=list(data["subsystem"]),
-            root_cause_category=list(data["root_cause_category"]),
-            resolution_type=list(data["resolution_type"]),
+            event_type=_get_list("event_type"),
+            severity=_get_list("severity"),
+            subsystem=_get_list("subsystem"),
+            root_cause_category=_get_list("root_cause_category"),
+            resolution_type=_get_list("resolution_type"),
         )
 
 
@@ -226,7 +236,7 @@ class Entry:
     def to_dict(self) -> dict[str, object]:
         d: dict[str, object] = {
             "schema_version": SCHEMA_VERSION,
-            "event_id": self._event_id(),
+            "event_id": self.event_id(),
             "ts_utc": self.ts_utc,
             "event_type": self.event_type,
             "summary": self.summary,
@@ -254,7 +264,7 @@ class Entry:
         d["prompt_version"] = self.prompt_version
         return d
 
-    def _event_id(self) -> str:
+    def event_id(self) -> str:
         ts_key = self.ts_utc.replace(":", "-").replace("Z", "")
         digest_input = f"{self.ts_utc}|{self.actor}|{self.summary}".encode()
         h = hashlib.sha1(digest_input).hexdigest()[:7]
@@ -263,7 +273,7 @@ class Entry:
 
     def s3_keys(self) -> tuple[str, str]:
         ts = self.ts_utc[:10]
-        new_key = f"{NEW_PREFIX}/{ts}/{self._event_id()}.json"
+        new_key = f"{NEW_PREFIX}/{ts}/{self.event_id()}.json"
 
         legacy_prefix = LEGACY_PREFIX_BY_TYPE.get(self.event_type)
         if legacy_prefix:
@@ -573,7 +583,7 @@ def main(argv: list[str] | None = None) -> int:
     body = payload.encode("utf-8")
     new_key, legacy_key = entry.s3_keys()
 
-    print(f"→ event_id: {entry._event_id()}")
+    print(f"→ event_id: {entry.event_id()}")
     print(f"→ NEW path: s3://{args.bucket}/{new_key}")
     if legacy_key and not args.no_legacy_mirror:
         print(f"→ legacy:   s3://{args.bucket}/{legacy_key}  (back-compat mirror)")
