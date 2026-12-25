@@ -68,11 +68,9 @@ jobs:
           ENTRY_COUNT=$(find /tmp/entries -name '*.json' | wc -l | tr -d ' ')
           echo "Loaded ${ENTRY_COUNT} entries"
 
-          # Sanity check: low entry count likely means the backfill hasn't
-          # run yet (PR 3 of the arc) or the operator is iterating mid-day.
-          # Warn but don't fail — sparse output is a recoverable state.
+          # Warn but don't fail: sparse output is a recoverable state.
           if (( ENTRY_COUNT < 10 )); then
-            echo "::warning::Structured corpus has only ${ENTRY_COUNT} entries — backfill_changelog.py may not have run yet. Markdown will be sparse until it does."
+            echo "::warning::Structured corpus has only ${ENTRY_COUNT} entries, so the Markdown will be sparse."
           fi
 
           python3 - <<'PY' > /tmp/CHANGELOG.md

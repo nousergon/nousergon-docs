@@ -11,9 +11,8 @@ name: cost-gate
 # run" must never look like "the gate ran clean".
 #
 # This repo is in scope on I11228's own test (boto3 client construction) —
-# scripts/aggregate_periodic.py, scripts/emit_retro_candidates.py and
-# scripts/backfill_changelog.py all construct boto3 clients — despite being
-# public docs/tooling, not IaC.
+# scripts/aggregate_periodic.py and scripts/emit_retro_candidates.py write to
+# AWS — despite being public docs/tooling, not IaC.
 #
 # Measured 2026-09-22 at v0.124.150 over `origin/main~72..origin/main`
 # (this repo's first-parent history is 73 commits deep, short of the usual
